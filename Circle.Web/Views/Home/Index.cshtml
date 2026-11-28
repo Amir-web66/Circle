@@ -1,0 +1,67 @@
+﻿@model Circle.Web.ViewModels.HomeViewModel
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@{ ViewData["Title"] = "Accueil"; }
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    var me = await UserManager.GetUserAsync(User);
+
+    <div class="feed-col">
+        @if (TempData["Error"] is string err)
+        {
+            <div class="alert alert-danger">@err</div>
+        }
+
+        <div class="card-circle p-3 mb-3 composer">
+            <form asp-controller="Post" asp-action="Create" method="post" enctype="multipart/form-data">
+                <div class="d-flex gap-3">
+                    <img src="@(me?.PhotoProfil ?? "/images/default-avatar.png")" class="nav-avatar" width="40" height="40" alt="" />
+                    <textarea name="contenu" class="form-control" rows="2" maxlength="2000"
+                              placeholder="Quoi de neuf, @(me?.Prenom) ?"></textarea>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div>
+                        <label class="btn btn-sm btn-outline-light mb-0">
+                            📷 Photos
+                            <input type="file" name="images" accept="image/*" multiple hidden
+                                   onchange="document.getElementById('fileCount').textContent = this.files.length + ' photo(s)'" />
+                        </label>
+                        <span class="small text-muted ms-2" id="fileCount"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm px-4">Publier</button>
+                </div>
+            </form>
+        </div>
+
+        @if (Model.Posts.Count == 0)
+        {
+            <p class="text-muted text-center my-5">Aucune publication pour l'instant. Soyez le premier !</p>
+        }
+        @foreach (var p in Model.Posts)
+        {
+            <partial name="_PostCard" model="p" />
+        }
+
+        <div class="d-flex justify-content-between mb-4">
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-outline-light btn-sm" asp-action="Index" asp-route-page="@(Model.Page - 1)">← Plus récentes</a>
+            }
+            else { <span></span> }
+            @if (Model.HasMore)
+            {
+                <a class="btn btn-outline-light btn-sm" asp-action="Index" asp-route-page="@(Model.Page + 1)">Plus anciennes →</a>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <section class="hero">
+        <h1>Restez proches de <span class="accent">vos cercles</span></h1>
+        <p>Partagez vos moments, discutez en privé et choisissez qui voit quoi.</p>
+        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg me-2">Créer un compte</a>
+        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-light btn-lg">Se connecter</a>
+    </section>
+}

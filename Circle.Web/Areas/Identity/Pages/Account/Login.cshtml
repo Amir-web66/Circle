@@ -1,0 +1,48 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Connexion";
+    Layout = "/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="auth-wrap">
+    <div class="auth-form-side">
+        <div class="auth-card">
+            <h3 class="mb-4">Connexion à Circle</h3>
+            <form id="account" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Identifiant" class="form-control" autocomplete="username" aria-required="true" placeholder="username" />
+                    <label asp-for="Input.Identifiant"></label>
+                    <span asp-validation-for="Input.Identifiant" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
+                    <label asp-for="Input.Password"></label>
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" asp-for="Input.RememberMe" />
+                    <label class="form-check-label" asp-for="Input.RememberMe"></label>
+                </div>
+
+                <button id="login-submit" type="submit" class="w-100 btn btn-primary btn-lg">Se connecter</button>
+            </form>
+
+            <hr class="my-4" />
+            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="w-100 btn btn-outline-primary btn-lg">Créer un compte</a>
+        </div>
+    </div>
+
+    <div class="auth-brand-side">
+        <img src="~/images/cercle.png" alt="Circle" width="96" height="96" />
+        <div class="brand-name">Circle</div>
+        <h1>Les gens qui comptent, <span>au même endroit.</span></h1>
+        <p class="brand-quote">« Un petit cercle vaut mieux qu'une grande foule. »</p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

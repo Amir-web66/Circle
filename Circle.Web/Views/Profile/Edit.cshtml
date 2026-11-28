@@ -1,0 +1,61 @@
+﻿@model Circle.Web.ViewModels.EditProfileViewModel
+@{ ViewData["Title"] = "Modifier le profil"; }
+
+<h2>Modifier le profil</h2>
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data" style="max-width:480px">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Photo de profil</label>
+        @if (Model.PhotoProfilActuelle != null)
+        {
+            <div><img src="@Model.PhotoProfilActuelle" class="profile-avatar-sm mb-2" alt="" /></div>
+        }
+        <input type="file" name="photo" class="form-control" accept="image/*" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Photo de couverture</label>
+        <input type="file" name="couverture" class="form-control" accept="image/*" />
+    </div>
+
+    <div class="row">
+        <div class="col mb-3">
+            <label asp-for="Prenom" class="form-label">Prénom</label>
+            <input asp-for="Prenom" class="form-control" />
+            <span asp-validation-for="Prenom" class="text-danger"></span>
+        </div>
+        <div class="col mb-3">
+            <label asp-for="Nom" class="form-label">Nom</label>
+            <input asp-for="Nom" class="form-control" />
+            <span asp-validation-for="Nom" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Bio" class="form-label">Bio</label>
+        <textarea asp-for="Bio" class="form-control" rows="3" maxlength="300"></textarea>
+    </div>
+
+    <div class="row">
+        <div class="col-3 mb-3">
+            <label asp-for="HumeurEmoji" class="form-label">Emoji</label>
+            <input asp-for="HumeurEmoji" class="form-control" placeholder="😊" />
+        </div>
+        <div class="col mb-3">
+            <label asp-for="Humeur" class="form-label">Humeur du jour</label>
+            <input asp-for="Humeur" class="form-control" placeholder="Prêt pour le projet .NET" />
+        </div>
+    </div>
+
+    <div class="form-check form-switch mb-3">
+        <input asp-for="IsPrivate" class="form-check-input" />
+        <label asp-for="IsPrivate" class="form-check-label">🔒 Verrouiller mon profil</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" class="btn btn-link">Annuler</a>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

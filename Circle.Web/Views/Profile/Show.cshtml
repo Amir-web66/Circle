@@ -1,0 +1,45 @@
+﻿@model Circle.Web.ViewModels.ProfileViewModel
+@{ ViewData["Title"] = Model.User.Prenom + " " + Model.User.Nom; }
+
+<div class="profile-card">
+    <div class="profile-cover"
+         style="height:200px;@(Model.User.PhotoCouverture != null ? $"background-image:url('{Model.User.PhotoCouverture}');" : "")"></div>
+
+    <div class="profile-head text-center">
+        <img src="@(Model.User.PhotoProfil ?? "/images/default-avatar.png")"
+             class="profile-avatar" width="120" height="120" alt="Photo de profil" />
+
+        <h2 class="mb-0">
+            @Model.User.Prenom @Model.User.Nom
+            @if (Model.User.IsPrivate) { <span title="Profil verrouillé">🔒</span> }
+        </h2>
+        <p class="text-muted">@@@Model.User.UserName</p>
+
+        @if (!string.IsNullOrEmpty(Model.User.Humeur) || !string.IsNullOrEmpty(Model.User.HumeurEmoji))
+        {
+            <p class="mood">@Model.User.HumeurEmoji @Model.User.Humeur</p>
+        }
+
+        <p>@Model.User.Bio</p>
+
+        @if (Model.EstMoi)
+        {
+            <a asp-action="Edit" class="btn btn-primary">Modifier le profil</a>
+        }
+    </div>
+</div>
+
+<div class="mt-4">
+   @if (Model.PeutVoirPosts)
+{
+    @if (Model.Posts.Count == 0)
+    {
+        <p class="text-muted text-center">Aucune publication pour l'instant.</p>
+    }
+    <div class="feed-col">
+        @foreach (var p in Model.Posts)
+        {
+            <partial name="_PostCard" model="p" />
+        }
+    </div>
+}

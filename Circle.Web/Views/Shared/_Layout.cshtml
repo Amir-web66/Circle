@@ -1,0 +1,85 @@
+﻿<!DOCTYPE html>
+<html lang="fr" data-theme="dark" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Circle</title>
+    <script>
+        // Appliqué avant l'affichage pour éviter un éclair blanc
+        try {
+            var t = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', t);
+            document.documentElement.setAttribute('data-bs-theme', t);
+        } catch (e) { }
+    </script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Circle.Web.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <link rel="icon" type="image/png" href="~/favicon.png" asp-append-version="true" />
+        <nav class="navbar navbar-expand-sm navbar-circle mb-3 sticky-top">
+            <div class="container-fluid">
+               <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+    <img src="~/images/cercle.png" alt="" width="34" height="34" />
+    <span>Circle</span>
+</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 align-items-center">
+                        <li class="nav-item">
+
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Accueil</a>
+                        </li>
+                    </ul>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form class="nav-search d-flex me-3" method="get" asp-controller="Search" asp-action="Index">
+                            <input name="q" class="form-control form-control-sm" type="search" placeholder="Rechercher sur Circle" />
+                        </form>
+                    }
+
+                    <button type="button" class="theme-toggle" id="themeToggle" title="Changer de thème">🌙</button>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer">
+        <div class="container">&copy; 2026 - Circle</div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            var btn = document.getElementById('themeToggle');
+            function refresh() {
+                btn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+            }
+            btn.addEventListener('click', function () {
+                var n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', n);
+                document.documentElement.setAttribute('data-bs-theme', n);
+                try { localStorage.setItem('theme', n); } catch (e) { }
+                refresh();
+            });
+            refresh();
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,54 @@
+﻿@model Post
+@{
+    var meId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var estAuteur = meId == Model.AuthorId;
+    var fr = new System.Globalization.CultureInfo("fr-FR");
+    var n = Math.Min(Model.Images.Count, 4);
+}
+
+<article class="card-circle post-card mb-3">
+    <header class="d-flex align-items-center gap-2 p-3 pb-2">
+        <a asp-controller="Profile" asp-action="Show" asp-route-userName="@Model.Author.UserName">
+            <img src="@(Model.Author.PhotoProfil ?? "/images/default-avatar.png")" class="nav-avatar" width="40" height="40" alt="" />
+        </a>
+        <div class="flex-grow-1 lh-sm">
+            <a asp-controller="Profile" asp-action="Show" asp-route-userName="@Model.Author.UserName"
+               class="fw-semibold post-author">@Model.Author.Prenom @Model.Author.Nom</a>
+            <div class="small text-muted">
+                @(Model.DateCreation.ToLocalTime().ToString("d MMM yyyy 'à' HH:mm", fr))
+                @if (Model.DateModif != null) { <span>· modifié</span> }
+            </div>
+        </div>
+
+        @if (estAuteur)
+        {
+            <div class="dropdown">
+                <button class="btn btn-sm btn-link text-muted" type="button" data-bs-toggle="dropdown" aria-expanded="false">⋯</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" asp-controller="Post" asp-action="Edit" asp-route-id="@Model.Id">Modifier</a></li>
+                    <li>
+                        <form asp-controller="Post" asp-action="Delete" asp-route-id="@Model.Id" method="post"
+                              onsubmit="return confirm('Supprimer cette publication ?');">
+                            <button type="submit" class="dropdown-item text-danger">Supprimer</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        }
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Contenu))
+    {
+        <p class="px-3 post-text">@Model.Contenu</p>
+    }
+
+    @if (n > 0)
+    {
+        <div class="post-images n@(n)">
+            @foreach (var img in Model.Images.Take(4))
+            {
+                <img src="@img.Chemin" alt="" loading="lazy" />
+            }
+        </div>
+    }
+</article>

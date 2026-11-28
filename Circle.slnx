@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Circle.Data/Circle.Data.csproj" />
+  <Project Path="Circle.Web/Circle.Web.csproj" />
+</Solution>
