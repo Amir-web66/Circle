@@ -18,6 +18,8 @@ public class Post
     public bool EstMasque { get; set; }
 
     public List<PostImage> Images { get; set; } = new();
+    public List<Reaction> Reactions { get; set; } = new();
+    public List<Comment> Comments { get; set; } = new();
 }
 
 public class PostImage

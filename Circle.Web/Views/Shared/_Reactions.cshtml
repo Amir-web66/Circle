@@ -1,0 +1,37 @@
+@model Post
+@{
+    var meId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var mine = Model.Reactions.FirstOrDefault(r => r.UserId == meId)?.Type;
+    var back = (Context.Request.Path.Value ?? "/") + Context.Request.QueryString.Value;
+    var emojis = new Dictionary<ReactionType, string>
+    {
+        [ReactionType.Like] = "👍",
+        [ReactionType.Love] = "❤️",
+        [ReactionType.Haha] = "😂",
+        [ReactionType.Wow] = "😮",
+        [ReactionType.Sad] = "😢",
+        [ReactionType.Angry] = "😡"
+    };
+    var groupes = Model.Reactions.GroupBy(r => r.Type).OrderByDescending(g => g.Count()).ToList();
+}
+
+<div class="px-3 pb-2">
+    @if (groupes.Count > 0)
+    {
+        <div class="small text-muted mb-1">
+            @foreach (var g in groupes) { <span>@emojis[g.Key]</span> }
+            <span class="ms-1">@Model.Reactions.Count</span>
+        </div>
+    }
+    <div class="react-bar d-flex gap-1">
+        @foreach (var kv in emojis)
+        {
+            <form asp-controller="Reaction" asp-action="Toggle" method="post" class="d-inline">
+                <input type="hidden" name="postId" value="@Model.Id" />
+                <input type="hidden" name="type" value="@((int)kv.Key)" />
+                <input type="hidden" name="returnUrl" value="@back" />
+                <button type="submit" class="react-btn @(mine == kv.Key ? "active" : "")" title="@kv.Key">@kv.Value</button>
+            </form>
+        }
+    </div>
+</div>

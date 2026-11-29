@@ -35,6 +35,12 @@
 
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Accueil</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Follow" asp-action="Requests">Demandes</a>
+                            </li>
+                        }
                     </ul>
 
                     @if (User.Identity?.IsAuthenticated == true)

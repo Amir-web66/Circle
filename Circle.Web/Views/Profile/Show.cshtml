@@ -22,24 +22,60 @@
 
         <p>@Model.User.Bio</p>
 
+        <p class="small text-muted">
+            <strong>@Model.Followers</strong> abonné@(Model.Followers > 1 ? "s" : "") ·
+            <strong>@Model.Following</strong> abonnement@(Model.Following > 1 ? "s" : "")
+        </p>
+
         @if (Model.EstMoi)
         {
             <a asp-action="Edit" class="btn btn-primary">Modifier le profil</a>
+            <a asp-controller="Follow" asp-action="Requests" class="btn btn-outline-light">
+                Demandes d'abonnement@(Model.DemandesEnAttente > 0 ? $" ({Model.DemandesEnAttente})" : "")
+            </a>
+        }
+        else if (Model.Follow == null)
+        {
+            <form asp-controller="Follow" asp-action="Follow" method="post" class="d-inline">
+                <input type="hidden" name="userName" value="@Model.User.UserName" />
+                <button type="submit" class="btn btn-primary">
+                    @(Model.User.IsPrivate ? "Demander à suivre" : "Suivre")
+                </button>
+            </form>
+        }
+        else
+        {
+            <form asp-controller="Follow" asp-action="Unfollow" method="post" class="d-inline">
+                <input type="hidden" name="userName" value="@Model.User.UserName" />
+                <button type="submit" class="btn btn-outline-light">
+                    @(Model.Follow == FollowStatus.Pending ? "Demande envoyée · Annuler" : "Abonné ✓ · Se désabonner")
+                </button>
+            </form>
         }
     </div>
 </div>
 
-<div class="mt-4">
-   @if (Model.PeutVoirPosts)
+@if (TempData["Error"] is string err)
 {
-    @if (Model.Posts.Count == 0)
-    {
-        <p class="text-muted text-center">Aucune publication pour l'instant.</p>
-    }
-    <div class="feed-col">
-        @foreach (var p in Model.Posts)
-        {
-            <partial name="_PostCard" model="p" />
-        }
-    </div>
+    <div class="alert alert-danger mt-3">@err</div>
 }
+
+<div class="mt-4">
+    @if (Model.PeutVoirPosts)
+    {
+        @if (Model.Posts.Count == 0)
+        {
+            <p class="text-muted text-center">Aucune publication pour l'instant.</p>
+        }
+        <div class="feed-col">
+            @foreach (var p in Model.Posts)
+            {
+                <partial name="_PostCard" model="p" />
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-muted text-center">🔒 Ce profil est verrouillé. Abonnez-vous (la demande doit être acceptée) pour voir ses publications.</p>
+    }
+</div>

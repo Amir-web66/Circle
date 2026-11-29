@@ -9,6 +9,12 @@ public class ProfileViewModel
     public bool EstMoi { get; set; }
     public bool PeutVoirPosts { get; set; }
     public List<Post> Posts { get; set; } = new();
+
+    // Phase 7 : abonnements
+    public FollowStatus? Follow { get; set; }     // mon statut envers ce profil (null = je ne le suis pas)
+    public int Followers { get; set; }
+    public int Following { get; set; }
+    public int DemandesEnAttente { get; set; }     // visible seulement sur mon profil
 }
 
 public class EditProfileViewModel

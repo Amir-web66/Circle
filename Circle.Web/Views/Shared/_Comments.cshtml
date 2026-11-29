@@ -1,0 +1,40 @@
+@model Post
+@{
+    var meId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var back = (Context.Request.Path.Value ?? "/") + Context.Request.QueryString.Value;
+    var fr = new System.Globalization.CultureInfo("fr-FR");
+}
+
+<details class="post-comments px-3 pb-3">
+    <summary class="small text-muted">💬 @Model.Comments.Count commentaire@(Model.Comments.Count > 1 ? "s" : "")</summary>
+
+    @foreach (var c in Model.Comments)
+    {
+        <div class="d-flex gap-2 mt-2">
+            <img src="@(c.Author.PhotoProfil ?? "/images/default-avatar.png")" class="nav-avatar" width="28" height="28" alt="" />
+            <div class="flex-grow-1 lh-sm">
+                <a asp-controller="Profile" asp-action="Show" asp-route-userName="@c.Author.UserName"
+                   class="fw-semibold small">@c.Author.Prenom @c.Author.Nom</a>
+                <span class="small text-muted">· @c.DateCreation.ToLocalTime().ToString("d MMM HH:mm", fr)</span>
+                <div class="post-text">@c.Contenu</div>
+            </div>
+            @if (meId == c.AuthorId || meId == Model.AuthorId)
+            {
+                <form asp-controller="Comment" asp-action="Delete" method="post"
+                      onsubmit="return confirm('Supprimer ce commentaire ?');">
+                    <input type="hidden" name="id" value="@c.Id" />
+                    <input type="hidden" name="postId" value="@Model.Id" />
+                    <input type="hidden" name="returnUrl" value="@back" />
+                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Supprimer">✕</button>
+                </form>
+            }
+        </div>
+    }
+
+    <form asp-controller="Comment" asp-action="Create" method="post" class="d-flex gap-2 mt-3">
+        <input type="hidden" name="postId" value="@Model.Id" />
+        <input type="hidden" name="returnUrl" value="@back" />
+        <input name="contenu" class="form-control form-control-sm" maxlength="500" placeholder="Écrire un commentaire…" required />
+        <button type="submit" class="btn btn-primary btn-sm">Envoyer</button>
+    </form>
+</details>

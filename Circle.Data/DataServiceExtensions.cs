@@ -13,6 +13,9 @@ public static class DataServiceExtensions
                 sql => sql.MigrationsAssembly("Circle.Data")));
         services.AddScoped<Services.IProfileService, Services.ProfileService>();
         services.AddScoped<Services.IPostService, Services.PostService>();
+        services.AddScoped<Services.IReactionService, Services.ReactionService>();
+        services.AddScoped<Services.ICommentService, Services.CommentService>();
+        services.AddScoped<Services.IFollowService, Services.FollowService>();
         return services;
     }
 }

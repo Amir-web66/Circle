@@ -6,7 +6,7 @@
     var n = Math.Min(Model.Images.Count, 4);
 }
 
-<article class="card-circle post-card mb-3">
+<article class="card-circle post-card mb-3" id="post-@Model.Id">
     <header class="d-flex align-items-center gap-2 p-3 pb-2">
         <a asp-controller="Profile" asp-action="Show" asp-route-userName="@Model.Author.UserName">
             <img src="@(Model.Author.PhotoProfil ?? "/images/default-avatar.png")" class="nav-avatar" width="40" height="40" alt="" />
@@ -51,4 +51,6 @@
             }
         </div>
     }
+    <partial name="_Reactions" model="Model" />
+    <partial name="_Comments" model="Model" />
 </article>

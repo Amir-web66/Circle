@@ -13,13 +13,15 @@ public class ProfileController : Controller
     private readonly IProfileService _profiles;
     private readonly IWebHostEnvironment _env;
     private readonly IPostService _posts;
+    private readonly IFollowService _follows;
 
     public ProfileController(UserManager<ApplicationUser> userManager,
-                             IProfileService profiles, IPostService posts, IWebHostEnvironment env)
+                             IProfileService profiles, IPostService posts, IFollowService follows, IWebHostEnvironment env)
     {
         _userManager = userManager;
         _profiles = profiles;
         _posts = posts;
+        _follows = follows;
         _env = env;
     }
 
@@ -44,12 +46,19 @@ public class ProfileController : Controller
         var meId = _userManager.GetUserId(User);
         var estMoi = user.Id == meId;
 
+        var status = estMoi ? null : await _follows.GetStatusAsync(meId!, user.Id);
+        var (followers, following) = await _follows.CountsAsync(user.Id);
+
         var vm = new ProfileViewModel
         {
             User = user,
             EstMoi = estMoi,
-            // Règle RG3/RG4 : profil verrouillé = posts cachés (sauf pour moi)
-            PeutVoirPosts = estMoi || !user.IsPrivate
+            Follow = status,
+            Followers = followers,
+            Following = following,
+            DemandesEnAttente = estMoi ? await _follows.CountPendingAsync(user.Id) : 0,
+            // Profil verrouillé = posts cachés, sauf pour moi et mes abonnés acceptés
+            PeutVoirPosts = estMoi || !user.IsPrivate || status == FollowStatus.Accepted
         };
         if (vm.PeutVoirPosts)
             vm.Posts = await _posts.GetByUserAsync(user.Id, meId!);
