@@ -13,7 +13,7 @@
             <div class="alert alert-danger">@err</div>
         }
 
-        <div class="card-circle p-3 mb-3 composer">
+        <div class="card-circle p-3 mb-3 composer" id="composer">
             <form asp-controller="Post" asp-action="Create" method="post" enctype="multipart/form-data">
                 <div class="d-flex gap-3">
                     <img src="@(me?.PhotoProfil ?? "/images/default-avatar.png")" class="nav-avatar" width="40" height="40" alt="" />

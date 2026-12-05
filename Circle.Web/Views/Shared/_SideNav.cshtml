@@ -1,0 +1,86 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var me = await UserManager.GetUserAsync(User);
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string c) => ctrl == c ? "active" : "";
+}
+
+<aside class="side-nav">
+    <div class="side-inner">
+        <a class="side-logo" asp-controller="Home" asp-action="Index" title="Circle">
+            <img src="~/images/cercle.png" width="40" height="40" alt="Circle" />
+        </a>
+
+        <nav class="side-links">
+            <a class="side-link @Active("Home")" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-house-door"></i><span>Accueil</span>
+            </a>
+            <a class="side-link @Active("Search")" asp-controller="Search" asp-action="Index">
+                <i class="bi bi-search"></i><span>Explorer</span>
+            </a>
+
+            @* Pas encore de page : retirez la classe "soon" et mettez asp-controller / asp-action quand elle existe *@
+            <a class="side-link soon" href="#" title="Bientôt">
+                <i class="bi bi-bell"></i><span>Notifications</span>
+            </a>
+            <a class="side-link" asp-controller="Follow" asp-action="Index">
+            <i class="bi bi-person-plus"></i><span>Abonnements</span>
+            </a>
+            <a class="side-link soon" href="#" title="Bientôt">
+                <i class="bi bi-chat-dots"></i><span>Messages</span>
+            </a>
+
+            <a class="side-link @Active("Profile")" asp-controller="Profile" asp-action="Index">
+                <i class="bi bi-person"></i><span>Profil</span>
+            </a>
+
+            <div class="dropup">
+                <button type="button" class="side-link" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-three-dots"></i><span>Plus</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li>
+                        <button type="button" class="dropdown-item" id="themeToggle">
+                            <i class="bi bi-sun" id="themeIcon"></i><span id="themeLabel">Mode clair</span>
+                        </button>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">
+                            <i class="bi bi-gear"></i>Paramètres
+                        </a>
+                    </li>
+                    <li>
+                        <span class="dropdown-item disabled"><i class="bi bi-clock-history"></i>Historique (bientôt)</span>
+                    </li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li>
+                        <a class="dropdown-item text-danger" asp-area="Identity" asp-page="/Account/Manage/DeletePersonalData">
+                            <i class="bi bi-trash"></i>Supprimer mon compte
+                        </a>
+                    </li>
+                    <li>
+                        <form asp-area="Identity" asp-page="/Account/Logout"
+                              asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                            <button type="submit" class="dropdown-item">
+                                <i class="bi bi-box-arrow-right"></i>Déconnexion
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <a class="btn btn-primary side-post" asp-controller="Home" asp-action="Index" asp-fragment="composer">
+            <i class="bi bi-pencil-square"></i><span>Publier</span>
+        </a>
+
+        <a class="side-user" asp-controller="Profile" asp-action="Index">
+            <img src="@(me?.PhotoProfil ?? "/images/default-avatar.png")" class="nav-avatar" width="40" height="40" alt="" />
+            <div class="side-user-info">
+                <strong>@me?.Prenom @me?.Nom</strong>
+                <small>@@@me?.UserName</small>
+            </div>
+        </a>
+    </div>
+</aside>
